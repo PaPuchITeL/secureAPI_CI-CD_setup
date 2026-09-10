@@ -1,0 +1,30 @@
+name: CI/CD-Pipeline
+
+on:
+  push:
+    branches:[ main, master ]
+  pull_request:
+    branches:[ main, master ]
+
+jobs:
+  build-and-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code 
+      uses: actions/checkout@v4
+
+    - name: Setup Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Build Docker image
+      run: |
+        docker build -t api:${{ github.sha }} .
+    - name: Run Trivy vulnerabillity scaner 
+      uses: aquasecurity/trivy-action@master
+      with:
+        image-ref: 'api:${{ github.sha }}'
+        format: 'table' 
+        exit-code: '0'
+        ignore-unfixed: true
+        severity: 'CRITICAL,HIGH'
