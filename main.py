@@ -1,26 +1,28 @@
 import os
 import psycopg2
 from fastapi import FastAPI
-# from psycopg2 import 
+from psycopg2.extras import RealDictCursor
 from dotenv import load_dotenv
 
 load_dotenv()
 app = FastAPI()
 
+
 def get_db_connection():
     conn = psycopg2.connect(
-        host = os.getenv("POSTGRES_HOST"),
+        host=os.getenv("POSTGRES_HOST"),
         port=os.getenv("POSTGRES_PORT"),
         database=os.getenv("POSTGRES_DB"),
         user=os.getenv("POSTGRES_USER"),
-        password=os.getenv("POSTGRES_PASSWORD")
+        password=os.getenv("POSTGRES_PASSWORD"),
     )
-    return conn 
+    return conn
 
 
 @app.get("/")
 def read_root():
     return {"messahe": "Hello world"}
+
 
 @app.get("/asset/{asset_id}")
 def get_asset(asset_id: int):
@@ -38,6 +40,7 @@ def get_asset(asset_id: int):
     else:
         return {"error": "Asset not found"}
 
+
 @app.get("/assets")
 def get_all_assets():
     conn = get_db_connection()
@@ -50,6 +53,7 @@ def get_all_assets():
     conn.close
 
     return {"assets": [dict(asset) for asset in assets]}
+
 
 @app.get("/id")
 def im_asset():
