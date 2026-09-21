@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: secure-api-service
+spec:
+  selector:
+    app: secure-api  # This matches the label in your Deployment
+  ports:
+  - protocol: TCP
+    port: 80          # The port the Service listens on
+    targetPort: 8000  # The port your container listens on
+  type: LoadBalancer  # Makes it accessible from outside the clusterminik

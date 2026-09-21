@@ -8,15 +8,12 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
-    ports:
-      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data  # Save data permanently
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql  # AUTO-RUN THIS FILE!
 
   api:
-    build: .
-    container_name: alpine-api
+    image: secure_api-api:latest 
     ports:
       - "8000:8000"
     environment:
@@ -24,10 +21,10 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_HOST: db  # <-- MAGIC: "db" is the name of the service above!
-      POSTGRES_PORT: 5432
+      POSTGRES_PORT: ${POSTGRES_PORT}
     depends_on:
       - db
-
+ 
 volumes:
   postgres_data:
   
