@@ -5,19 +5,33 @@ metadata:
   labels:
     app: secure-api
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: secure-api
   template:
-    metadata:
+    metadata: # 1. Метаданные идут ПЕРВЫМИ внутри template
       labels:
         app: secure-api
-    spec:
+    spec:     # 2. Одно общее объявление spec для Пода
+      automountServiceAccountToken: false # Best practice for security if Your pod doesn't require Information about cluster
+      
+      # POD-LEVEL SECURITY CONTEXT
+      securityContext:
+        runAsNonRoot: true # Restrict linux build-in rule of permission escalation
+
       containers:
       - name: api-container
-        image: secure-api:v1
+        image: secure-api:latest
         imagePullPolicy: Never  # Important! Tells K8s to use the local image
+
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+
         ports:
         - containerPort: 8000
         env:
@@ -46,3 +60,9 @@ spec:
             secretKeyRef:
               name: postgres-credentials
               key: POSTGRES_PASSWORD
+        volumeMounts:   
+          - name: tmp-volume
+            mountPath: /tmp 
+      volumes:
+      - name: tmp-volume 
+        emptyDir: {}

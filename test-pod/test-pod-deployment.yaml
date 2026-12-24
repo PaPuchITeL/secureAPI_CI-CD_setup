@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-pod
+  labels:
+    app: test-pod
+spec:
+  replicas: 0
+  selector: 
+    matchLabels:
+      app: test-pod
+  template:
+    metadata:
+      labels:
+        app: test-pod
+    spec:
+      serviceAccountName: test-pod-sa
+      containers:
+      - name: test-pod
+        image: bitnami/kubectl:latest
+        command: ["sleep"]
+        args: ["3600"]

@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  labels:
+    app: postgres
+spec: 
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      automountServiceAccountToken: false
+
+      securityContext: 
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault 
+
+
+
+      containers:
+      - name: postgres
+        image: postgres:15-alpine
+
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+        
+        ports: 
+        - containerPort: 5432
+        env:
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
+        - name: POSTGRES_DB
+          valueFrom:
+            secretKeyRef:
+              name: postgres-credentials
+              key: POSTGRES_DB
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: postgres-credentials
+              key: POSTGRES_USER
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-credentials
+              key: POSTGRES_PASSWORD
+        volumeMounts:
+        - name: postgres-storage
+          mountPath: /var/lib/postgresql/data
+        - name: init-values
+          mountPath: /docker-entrypoint-initdb.d
+        - name: postgres-tmp
+          mountPath: /tmp
+        - name: var-run-postgresql
+          mountPath: /var/run/postgresql
+      volumes:                          # ← FIXED: Moved to spec level (6 spaces)
+      - name: postgres-storage
+        persistentVolumeClaim:          # ← FIXED: Corrected spelling
+          claimName: postgres-pvc
+      - name: init-values
+        configMap:
+          name: postgres-init-v2
+      - name: postgres-tmp
+        emptyDir: {}
+      - name: var-run-postgresql
+        emptyDir: {}
